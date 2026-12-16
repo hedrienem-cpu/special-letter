@@ -7,14 +7,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
   :root {
-    --bg: #f7d94c;
-    --fg: #3a2c00;
-    --muted: #6b5000;
-    --btn: #3a2c00;
-    --btn-fg: #fff6cf;
-    --dot: rgba(150, 100, 0, .22);
-    --ray: rgba(255, 255, 255, .22);
-    --glow: rgba(255, 255, 255, .6);
+    --sky-1: #c9d6de;
+    --sky-2: #e8ecee;
+    --cloud: rgba(255, 255, 255, .75);
+    --cloud-shadow: rgba(120, 135, 145, .35);
+    --field: #6b8e3a;
+    --field-dark: #567029;
+    --petal: #f6c22d;
+    --petal-dark: #e2a81c;
+    --center: #6b4a1e;
+    --fg: #2c3a33;
+    --muted: #4c5c53;
+    --btn: #2c3a33;
+    --btn-fg: #f3f6ef;
     --env: #f7f3ea;
     --env-2: #efe9dc;
     --env-3: #e6dfcf;
@@ -25,17 +30,20 @@
     --paper: #fffdf7;
     --rule: #c8d7ea;
     --ink: #2a3a66;
-    --shadow: rgba(60, 40, 0, .32);
+    --shadow: rgba(40, 45, 35, .3);
     --font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-hand: "Caveat", "Segoe Script", "Bradley Hand", cursive;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #241d06; --fg: #fbe9a0; --muted: #c9b160;
-      --btn: #fbe9a0; --btn-fg: #241d06; --shadow: rgba(0, 0, 0, .55);
-      --dot: rgba(255, 205, 60, .14);
-      --ray: rgba(255, 205, 60, .05);
-      --glow: rgba(255, 205, 60, .12);
+      --sky-1: #2a323a; --sky-2: #3a4450;
+      --cloud: rgba(210, 218, 224, .25);
+      --cloud-shadow: rgba(0, 0, 0, .3);
+      --field: #37471f; --field-dark: #263114;
+      --petal: #d9a61e; --petal-dark: #b9890f;
+      --center: #3f2c12;
+      --fg: #e7ece4; --muted: #a9b6ac;
+      --btn: #e7ece4; --btn-fg: #232b24; --shadow: rgba(0, 0, 0, .6);
       color-scheme: dark;
     }
   }
@@ -44,11 +52,9 @@
   body {
     margin: 0;
     min-height: 100%;
-    background:
-      radial-gradient(circle at 50% 38%, var(--glow), transparent 55%),
-      repeating-conic-gradient(from 0deg at 50% 38%, var(--ray) 0deg 8deg, transparent 8deg 16deg),
-      radial-gradient(var(--dot) 1.2px, transparent 1.7px) 0 0 / 22px 22px,
-      var(--bg);
+    position: relative;
+    overflow-x: hidden;
+    background: linear-gradient(to bottom, var(--sky-1) 0%, var(--sky-2) 62%, var(--field) 63%, var(--field-dark) 100%);
     color: var(--fg);
     font-family: var(--font-ui);
     padding: 24px 16px;
@@ -59,7 +65,90 @@
     box-sizing: border-box;
   }
 
-  .page { display: flex; flex-direction: column; align-items: center; gap: 2.5rem; min-width: 0; }
+  /* Clouds: soft overlapping blobs that drift slowly. */
+  .clouds {
+    position: fixed;
+    inset: 0 0 38% 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .clouds::before, .clouds::after {
+    content: "";
+    position: absolute;
+    top: 8%;
+    width: 60%;
+    height: 26%;
+    background:
+      radial-gradient(ellipse 28% 70% at 20% 60%, var(--cloud), transparent 70%),
+      radial-gradient(ellipse 35% 80% at 50% 40%, var(--cloud), transparent 70%),
+      radial-gradient(ellipse 28% 70% at 80% 60%, var(--cloud), transparent 70%),
+      radial-gradient(ellipse 50% 50% at 50% 75%, var(--cloud-shadow), transparent 75%);
+    filter: blur(1px);
+    animation: drift 70s linear infinite;
+  }
+  .clouds::before { left: -30%; animation-delay: 0s; }
+  .clouds::after { left: 40%; top: 20%; transform: scale(.7); animation-delay: -30s; animation-duration: 90s; }
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to   { transform: translateX(140vw); }
+  }
+
+  /* Sunflower field: tiled SVG flowers along the bottom band. */
+  .field {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 40%;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120' viewBox='0 0 90 120'%3E%3Cline x1='45' y1='60' x2='45' y2='118' stroke='%23436021' stroke-width='3'/%3E%3Cg%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(0 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(45 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(90 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(135 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(180 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(225 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(270 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(315 45 36)'/%3E%3C/g%3E%3Ccircle cx='45' cy='36' r='11' fill='%236b4a1e'/%3E%3C/svg%3E"),
+      linear-gradient(to bottom, var(--field) 0%, var(--field-dark) 100%);
+    background-repeat: repeat-x, no-repeat;
+    background-position: bottom 0 left 0, top;
+    background-size: 90px 120px, 100% 100%;
+  }
+  .field::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120' viewBox='0 0 90 120'%3E%3Cline x1='45' y1='60' x2='45' y2='118' stroke='%23436021' stroke-width='3'/%3E%3Cg%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(0 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(45 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(90 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(135 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(180 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(225 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(270 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(315 45 36)'/%3E%3C/g%3E%3Ccircle cx='45' cy='36' r='11' fill='%236b4a1e'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: bottom 0 left 45px;
+    background-size: 90px 120px;
+    opacity: .85;
+  }
+
+  /* Bees: small shapes looping lazily above the field. */
+  .bee {
+    position: fixed;
+    z-index: 1;
+    width: 14px;
+    height: 10px;
+    pointer-events: none;
+  }
+  .bee svg { width: 100%; height: 100%; display: block; }
+  .bee-a { left: 12%; top: 48%; animation: buzz-a 9s ease-in-out infinite; }
+  .bee-b { left: 78%; top: 40%; animation: buzz-b 11s ease-in-out infinite; animation-delay: -3s; }
+  .bee-c { left: 55%; top: 58%; animation: buzz-c 7.5s ease-in-out infinite; animation-delay: -1.5s; }
+  @keyframes buzz-a {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25%      { transform: translate(18px, -14px) rotate(10deg); }
+    50%      { transform: translate(34px, 4px) rotate(-6deg); }
+    75%      { transform: translate(14px, 16px) rotate(8deg); }
+  }
+  @keyframes buzz-b {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    30%      { transform: translate(-22px, 10px) rotate(-10deg); }
+    60%      { transform: translate(-10px, -16px) rotate(6deg); }
+  }
+  @keyframes buzz-c {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    40%      { transform: translate(16px, 12px) rotate(8deg); }
+    70%      { transform: translate(-14px, -6px) rotate(-10deg); }
+  }
+
+  .page { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2.5rem; min-width: 0; }
 
   .kicker {
     margin: 0;
@@ -175,10 +264,24 @@
 
   @media (prefers-reduced-motion: reduce) {
     * { transition-duration: .01s !important; transition-delay: 0s !important; }
+    .clouds::before, .clouds::after, .bee { animation: none !important; }
   }
 </style>
 </head>
 <body>
+
+<div class="clouds" aria-hidden="true"></div>
+<div class="field" aria-hidden="true"></div>
+
+<div class="bee bee-a" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee bee-b" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee bee-c" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
 
 <main class="page">
   <p class="kicker">Par avion</p>
