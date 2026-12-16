@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Airmail envelope</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --bg: #f7d94c;
+    --fg: #3a2c00;
+    --muted: #6b5000;
+    --btn: #3a2c00;
+    --btn-fg: #fff6cf;
+    --dot: rgba(150, 100, 0, .22);
+    --ray: rgba(255, 255, 255, .22);
+    --glow: rgba(255, 255, 255, .6);
+    --env: #f7f3ea;
+    --env-2: #efe9dc;
+    --env-3: #e6dfcf;
+    --fold: #c9bfa9;
+    --lining: #bccce3;
+    --red: #d23b2f;
+    --blue: #2c5db0;
+    --paper: #fffdf7;
+    --rule: #c8d7ea;
+    --ink: #2a3a66;
+    --shadow: rgba(60, 40, 0, .32);
+    --font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-hand: "Caveat", "Segoe Script", "Bradley Hand", cursive;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #241d06; --fg: #fbe9a0; --muted: #c9b160;
+      --btn: #fbe9a0; --btn-fg: #241d06; --shadow: rgba(0, 0, 0, .55);
+      --dot: rgba(255, 205, 60, .14);
+      --ray: rgba(255, 205, 60, .05);
+      --glow: rgba(255, 205, 60, .12);
+      color-scheme: dark;
+    }
+  }
+
+  html { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100%;
+    background:
+      radial-gradient(circle at 50% 38%, var(--glow), transparent 55%),
+      repeating-conic-gradient(from 0deg at 50% 38%, var(--ray) 0deg 8deg, transparent 8deg 16deg),
+      radial-gradient(var(--dot) 1.2px, transparent 1.7px) 0 0 / 22px 22px,
+      var(--bg);
+    color: var(--fg);
+    font-family: var(--font-ui);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .page { display: flex; flex-direction: column; align-items: center; gap: 2.5rem; min-width: 0; }
+
+  .kicker {
+    margin: 0;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* 1em = one tenth of the envelope height; everything inside scales from --u. */
+  .stage {
+    --u: min(16px, calc((100vw - 40px) / 22));
+    --extra: 0em; /* extra paper height, set by the script */
+    font-size: var(--u);
+    padding-top: calc(10.5em + var(--extra));
+    transition: padding-top .8s ease .3s;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .envelope {
+    position: relative;
+    width: 22em;
+    height: 14em;
+    perspective: 70em;
+    transition: transform .3s ease;
+  }
+  .stage:not(.open):hover .envelope { transform: translateY(-.3em); }
+
+  .shadow {
+    position: absolute;
+    left: 6%; right: 6%; bottom: -1.1em;
+    height: 2em;
+    background: radial-gradient(ellipse at center, var(--shadow), transparent 70%);
+    pointer-events: none;
+  }
+
+  .face { position: absolute; display: block; }
+  .back  { inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .front { inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+
+  .c-env  { fill: var(--env); }
+  .c-red  { fill: var(--red); }
+  .c-blue { fill: var(--blue); }
+
+  /* The letter. It sits inside the envelope, behind the front pocket. */
+  .letter {
+    position: absolute;
+    left: 1.3em; right: 1.3em; top: .6em;
+    height: 13em;
+    z-index: 2;
+    background: var(--paper);
+    border-radius: .25em;
+    box-shadow: 0 .15em .7em rgba(20, 30, 45, .22);
+    transform: translateY(0) rotate(0deg);
+    transition: transform .8s cubic-bezier(.45, .05, .3, 1) 0s, height .8s ease 0s;
+    overflow: hidden;
+  }
+  .letter-body {
+    font-family: var(--font-hand);
+    font-size: 1.1em;
+    line-height: 1.5;
+    color: var(--ink);
+    padding: 1em 1.1em .6em 1.3em;
+    height: 100%;
+    box-sizing: border-box;
+    background:
+      linear-gradient(to right, transparent 1em, rgba(210, 59, 47, .35) 1em, rgba(210, 59, 47, .35) calc(1em + 1px), transparent calc(1em + 1px)),
+      linear-gradient(to bottom, transparent calc(1.5em - 1px), var(--rule) calc(1.5em - 1px)) 0 .95em / 100% 1.5em;
+  }
+  .letter-body p { margin: 0; }
+  .letter-body .sign { margin-top: .3em; font-weight: 700; text-align: right; }
+
+  /* The flap. Hinged on the top edge, flips 180deg to open. */
+  .flap {
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%;
+    height: 7.8em;
+    z-index: 4;
+    transform-origin: top center;
+    transform-style: preserve-3d;
+    transform: rotateX(0deg);
+    transition: transform .7s ease .6s, z-index 0s .95s;
+  }
+  .flap svg { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .flap .inside { transform: rotateY(180deg); }
+
+  .stage.open .letter {
+    height: calc(13em + var(--extra));
+    transform: translateY(calc(-10em - var(--extra))) rotate(-1.2deg);
+    transition: transform .95s cubic-bezier(.3, .8, .3, 1) .5s, height .95s ease .5s;
+  }
+  .stage.open .flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+    transition: transform .7s ease 0s, z-index 0s .35s;
+  }
+
+  .toggle {
+    font: 500 1rem/1 var(--font-ui);
+    color: var(--btn-fg);
+    background: var(--btn);
+    border: 0;
+    border-radius: .5rem;
+    padding: .9rem 1.4rem;
+    cursor: pointer;
+    min-width: 12.5rem;
+  }
+  .toggle:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .hint { margin: -1.5rem 0 0; font-size: .875rem; color: var(--muted); text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <p class="kicker">Par avion</p>
+
+  <div class="stage" id="stage">
+    <div class="envelope">
+      <div class="shadow"></div>
+
+      <!-- Back of the envelope: blue lining. -->
+      <svg class="face back" viewBox="0 0 220 140" aria-hidden="true">
+        <rect x=".5" y=".5" width="219" height="139" rx="3" style="fill: var(--lining); stroke: var(--fold)" stroke-width="1"/>
+      </svg>
+
+      <!-- The letter. Edit the text inside .letter-text. -->
+      <div class="letter">
+        <div class="letter-body">
+          <div class="letter-text">
+            <p>Dear friend,</p>
+            <p>You found the letter hiding inside. Fold it, seal it, send it on its way, then open it all over again. Write as much as you like here, because the paper stretches to fit.</p>
+            <p class="sign">Yours, always</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Front pocket: three folded panels. -->
+      <svg class="face front" viewBox="0 0 220 140" aria-hidden="true">
+        <polygon points="0,0 110,78 0,140" style="fill: var(--env-2); stroke: var(--fold)" stroke-width="1"/>
+        <polygon points="220,0 110,78 220,140" style="fill: var(--env-2); stroke: var(--fold)" stroke-width="1"/>
+        <polygon points="0,140 110,78 220,140" style="fill: var(--env-3); stroke: var(--fold)" stroke-width="1"/>
+        <text x="110" y="124" text-anchor="middle" class="c-blue" style="font: 700 8px var(--font-ui)" letter-spacing="3">PAR AVION</text>
+      </svg>
+
+      <!-- Flap: outside face has the wax seal, inside face is the lining. -->
+      <div class="flap">
+        <svg class="outside" viewBox="0 0 220 78" aria-hidden="true">
+          <polygon points="0,0 220,0 110,78" style="fill: var(--env); stroke: var(--fold)" stroke-width="1"/>
+          <circle cx="110" cy="62" r="11" class="c-red"/>
+          <circle cx="110" cy="62" r="7" fill="none" stroke="#f7d7d2" stroke-width="1.2"/>
+        </svg>
+        <svg class="inside" viewBox="0 0 220 78" aria-hidden="true">
+          <polygon points="0,0 220,0 110,78" style="fill: var(--lining); stroke: var(--fold)" stroke-width="1"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <button class="toggle" id="toggle" type="button" aria-expanded="false" aria-controls="stage">Open the envelope</button>
+  <p class="hint">You can also tap the envelope.</p>
+</main>
+
+<script>
+  (function () {
+    var stage = document.getElementById('stage');
+    var btn = document.getElementById('toggle');
+    var text = stage.querySelector('.letter-text');
+
+    // Measure the text and set how much taller the paper must be.
+    function fit() {
+      var u = parseFloat(getComputedStyle(stage).fontSize);
+      var need = text.offsetHeight + 1.76 * u; // text + the paper's top and bottom padding
+      var extra = Math.max(0, (need - 13 * u) / u);
+      stage.style.setProperty('--extra', extra.toFixed(2) + 'em');
+    }
+
+    function setOpen(open) {
+      if (open) fit();
+      stage.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Close the envelope' : 'Open the envelope';
+    }
+    function toggle() { setOpen(!stage.classList.contains('open')); }
+
+    btn.addEventListener('click', toggle);
+    stage.addEventListener('click', toggle);
+    window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  })();
+</script>
+
+</body>
+</html>
