@@ -13,9 +13,6 @@
     --cloud-shadow: rgba(120, 135, 145, .35);
     --field: #6b8e3a;
     --field-dark: #567029;
-    --petal: #f6c22d;
-    --petal-dark: #e2a81c;
-    --center: #6b4a1e;
     --fg: #2c3a33;
     --muted: #4c5c53;
     --btn: #2c3a33;
@@ -40,8 +37,6 @@
       --cloud: rgba(210, 218, 224, .25);
       --cloud-shadow: rgba(0, 0, 0, .3);
       --field: #37471f; --field-dark: #263114;
-      --petal: #d9a61e; --petal-dark: #b9890f;
-      --center: #3f2c12;
       --fg: #e7ece4; --muted: #a9b6ac;
       --btn: #e7ece4; --btn-fg: #232b24; --shadow: rgba(0, 0, 0, .6);
       color-scheme: dark;
@@ -65,7 +60,6 @@
     box-sizing: border-box;
   }
 
-  /* Clouds: soft overlapping blobs that drift slowly. */
   .clouds {
     position: fixed;
     inset: 0 0 38% 0;
@@ -94,61 +88,70 @@
     to   { transform: translateX(140vw); }
   }
 
-  /* Sunflower field: tiled SVG flowers along the bottom band. */
+  /* Ground band behind the flowers. */
   .field {
     position: fixed;
     left: 0; right: 0; bottom: 0;
     height: 40%;
     z-index: 0;
     pointer-events: none;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120' viewBox='0 0 90 120'%3E%3Cline x1='45' y1='60' x2='45' y2='118' stroke='%23436021' stroke-width='3'/%3E%3Cg%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(0 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(45 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(90 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(135 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(180 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(225 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(270 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(315 45 36)'/%3E%3C/g%3E%3Ccircle cx='45' cy='36' r='11' fill='%236b4a1e'/%3E%3C/svg%3E"),
-      linear-gradient(to bottom, var(--field) 0%, var(--field-dark) 100%);
-    background-repeat: repeat-x, no-repeat;
-    background-position: bottom 0 left 0, top;
-    background-size: 90px 120px, 100% 100%;
-  }
-  .field::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0; bottom: 0; height: 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120' viewBox='0 0 90 120'%3E%3Cline x1='45' y1='60' x2='45' y2='118' stroke='%23436021' stroke-width='3'/%3E%3Cg%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(0 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(45 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(90 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23f6c22d' transform='rotate(135 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(180 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(225 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(270 45 36)'/%3E%3Cellipse cx='45' cy='20' rx='7' ry='16' fill='%23e2a81c' transform='rotate(315 45 36)'/%3E%3C/g%3E%3Ccircle cx='45' cy='36' r='11' fill='%236b4a1e'/%3E%3C/svg%3E");
-    background-repeat: repeat-x;
-    background-position: bottom 0 left 45px;
-    background-size: 90px 120px;
-    opacity: .85;
+    background: linear-gradient(to bottom, var(--field) 0%, var(--field-dark) 100%);
   }
 
-  /* Bees: small shapes looping lazily above the field. */
-  .bee {
+  /* Sunflowers: real artwork, each one swaying on its own stem. */
+  .sunflowers {
     position: fixed;
-    z-index: 1;
-    width: 14px;
-    height: 10px;
+    left: 0; right: 0; bottom: 0;
+    height: 48%;
+    z-index: 0;
     pointer-events: none;
   }
+  .sunflower {
+    position: absolute;
+    width: 11em;
+    height: 11em;
+    background-image: url("images/sunflower.png");
+    background-repeat: no-repeat;
+    background-position: bottom center;
+    background-size: contain;
+    transform-origin: 50% 96%;
+    animation: sway 5s ease-in-out infinite;
+    font-size: 16px;
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-4deg); }
+    50%      { transform: rotate(4deg); }
+  }
+
+  /* Bees, bigger now, looping lazily above the field. */
+  .bee {
+    position: fixed;
+    z-index: 2;
+    width: 34px;
+    height: 24px;
+    pointer-events: none;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
   .bee svg { width: 100%; height: 100%; display: block; }
-  .bee-a { left: 12%; top: 48%; animation: buzz-a 9s ease-in-out infinite; }
-  .bee-b { left: 78%; top: 40%; animation: buzz-b 11s ease-in-out infinite; animation-delay: -3s; }
-  .bee-c { left: 55%; top: 58%; animation: buzz-c 7.5s ease-in-out infinite; animation-delay: -1.5s; }
   @keyframes buzz-a {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    25%      { transform: translate(18px, -14px) rotate(10deg); }
-    50%      { transform: translate(34px, 4px) rotate(-6deg); }
-    75%      { transform: translate(14px, 16px) rotate(8deg); }
+    25%      { transform: translate(34px, -26px) rotate(10deg); }
+    50%      { transform: translate(60px, 8px) rotate(-6deg); }
+    75%      { transform: translate(24px, 28px) rotate(8deg); }
   }
   @keyframes buzz-b {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    30%      { transform: translate(-22px, 10px) rotate(-10deg); }
-    60%      { transform: translate(-10px, -16px) rotate(6deg); }
+    30%      { transform: translate(-40px, 18px) rotate(-10deg); }
+    60%      { transform: translate(-18px, -28px) rotate(6deg); }
   }
   @keyframes buzz-c {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    40%      { transform: translate(16px, 12px) rotate(8deg); }
-    70%      { transform: translate(-14px, -6px) rotate(-10deg); }
+    40%      { transform: translate(28px, 22px) rotate(8deg); }
+    70%      { transform: translate(-26px, -12px) rotate(-10deg); }
   }
 
-  .page { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2.5rem; min-width: 0; }
+  .page { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 2.5rem; min-width: 0; }
 
   .kicker {
     margin: 0;
@@ -159,10 +162,9 @@
     color: var(--muted);
   }
 
-  /* 1em = one tenth of the envelope height; everything inside scales from --u. */
   .stage {
     --u: min(16px, calc((100vw - 40px) / 22));
-    --extra: 0em; /* extra paper height, set by the script */
+    --extra: 0em;
     font-size: var(--u);
     padding-top: calc(10.5em + var(--extra));
     transition: padding-top .8s ease .3s;
@@ -195,7 +197,6 @@
   .c-red  { fill: var(--red); }
   .c-blue { fill: var(--blue); }
 
-  /* The letter. It sits inside the envelope, behind the front pocket. */
   .letter {
     position: absolute;
     left: 1.3em; right: 1.3em; top: .6em;
@@ -223,7 +224,6 @@
   .letter-body p { margin: 0; }
   .letter-body .sign { margin-top: .3em; font-weight: 700; text-align: right; }
 
-  /* The flap. Hinged on the top edge, flips 180deg to open. */
   .flap {
     position: absolute;
     left: 0; top: 0;
@@ -264,7 +264,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     * { transition-duration: .01s !important; transition-delay: 0s !important; }
-    .clouds::before, .clouds::after, .bee { animation: none !important; }
+    .clouds::before, .clouds::after, .bee, .sunflower { animation: none !important; }
   }
 </style>
 </head>
@@ -273,13 +273,134 @@
 <div class="clouds" aria-hidden="true"></div>
 <div class="field" aria-hidden="true"></div>
 
-<div class="bee bee-a" aria-hidden="true">
+<div class="sunflowers" aria-hidden="true">
+  <div class="sunflower" style="left:-0.4%; bottom:9.2%; width:9.9em; animation-duration:4.92s; animation-delay:-1.97s; z-index:1;"></div>
+  <div class="sunflower" style="left:0.4%; bottom:1.7%; width:11.7em; animation-duration:5.31s; animation-delay:-0.83s; z-index:2;"></div>
+  <div class="sunflower" style="left:3.3%; bottom:4.1%; width:10.1em; animation-duration:5.74s; animation-delay:-1.23s; z-index:2;"></div>
+  <div class="sunflower" style="left:3.0%; bottom:17.6%; width:7.1em; animation-duration:5.37s; animation-delay:-1.54s; z-index:1;"></div>
+  <div class="sunflower" style="left:9.3%; bottom:-1.7%; width:13.0em; animation-duration:3.94s; animation-delay:-3.24s; z-index:2;"></div>
+  <div class="sunflower" style="left:9.8%; bottom:-1.4%; width:12.7em; animation-duration:4.86s; animation-delay:-0.63s; z-index:2;"></div>
+  <div class="sunflower" style="left:17.1%; bottom:10.8%; width:8.5em; animation-duration:5.39s; animation-delay:-2.17s; z-index:1;"></div>
+  <div class="sunflower" style="left:15.8%; bottom:18.0%; width:7.0em; animation-duration:5.82s; animation-delay:-1.17s; z-index:1;"></div>
+  <div class="sunflower" style="left:21.7%; bottom:2.6%; width:11.0em; animation-duration:3.97s; animation-delay:-0.93s; z-index:2;"></div>
+  <div class="sunflower" style="left:22.2%; bottom:14.9%; width:6.8em; animation-duration:6.1s; animation-delay:-0.61s; z-index:1;"></div>
+  <div class="sunflower" style="left:25.6%; bottom:2.2%; width:12.4em; animation-duration:4.93s; animation-delay:-0.08s; z-index:2;"></div>
+  <div class="sunflower" style="left:27.9%; bottom:-0.5%; width:12.7em; animation-duration:5.67s; animation-delay:-2.92s; z-index:2;"></div>
+  <div class="sunflower" style="left:31.8%; bottom:4.7%; width:11.6em; animation-duration:5.62s; animation-delay:-3.53s; z-index:2;"></div>
+  <div class="sunflower" style="left:32.7%; bottom:0.0%; width:11.4em; animation-duration:5.71s; animation-delay:-3.29s; z-index:2;"></div>
+  <div class="sunflower" style="left:40.3%; bottom:6.9%; width:9.2em; animation-duration:5.56s; animation-delay:-3.48s; z-index:2;"></div>
+  <div class="sunflower" style="left:40.7%; bottom:0.3%; width:12.0em; animation-duration:4.31s; animation-delay:-2.92s; z-index:2;"></div>
+  <div class="sunflower" style="left:48.3%; bottom:14.1%; width:7.0em; animation-duration:5.92s; animation-delay:-3.16s; z-index:1;"></div>
+  <div class="sunflower" style="left:45.0%; bottom:15.1%; width:7.3em; animation-duration:4.04s; animation-delay:-0.04s; z-index:1;"></div>
+  <div class="sunflower" style="left:49.7%; bottom:3.2%; width:11.7em; animation-duration:4.59s; animation-delay:-2.81s; z-index:2;"></div>
+  <div class="sunflower" style="left:48.9%; bottom:-0.2%; width:12.5em; animation-duration:4.38s; animation-delay:-1.59s; z-index:2;"></div>
+  <div class="sunflower" style="left:56.3%; bottom:7.1%; width:10.7em; animation-duration:4.96s; animation-delay:-1.7s; z-index:1;"></div>
+  <div class="sunflower" style="left:59.2%; bottom:1.7%; width:11.0em; animation-duration:5.98s; animation-delay:-0.73s; z-index:2;"></div>
+  <div class="sunflower" style="left:61.4%; bottom:1.8%; width:12.2em; animation-duration:6.06s; animation-delay:-3.21s; z-index:2;"></div>
+  <div class="sunflower" style="left:65.4%; bottom:15.6%; width:7.0em; animation-duration:4.81s; animation-delay:-3.58s; z-index:1;"></div>
+  <div class="sunflower" style="left:65.9%; bottom:17.3%; width:5.7em; animation-duration:5.49s; animation-delay:-2.97s; z-index:1;"></div>
+  <div class="sunflower" style="left:70.4%; bottom:9.9%; width:8.4em; animation-duration:4.22s; animation-delay:-1.12s; z-index:1;"></div>
+  <div class="sunflower" style="left:71.8%; bottom:2.6%; width:11.5em; animation-duration:5.85s; animation-delay:-1.54s; z-index:2;"></div>
+  <div class="sunflower" style="left:73.0%; bottom:16.3%; width:6.0em; animation-duration:3.84s; animation-delay:-2.92s; z-index:1;"></div>
+  <div class="sunflower" style="left:79.7%; bottom:-0.8%; width:11.9em; animation-duration:4.69s; animation-delay:-1.71s; z-index:2;"></div>
+  <div class="sunflower" style="left:77.9%; bottom:5.2%; width:11.2em; animation-duration:6.15s; animation-delay:-1.37s; z-index:2;"></div>
+  <div class="sunflower" style="left:86.8%; bottom:9.7%; width:8.2em; animation-duration:3.88s; animation-delay:-3.93s; z-index:1;"></div>
+  <div class="sunflower" style="left:88.0%; bottom:12.0%; width:9.0em; animation-duration:3.85s; animation-delay:-1.46s; z-index:1;"></div>
+  <div class="sunflower" style="left:91.3%; bottom:12.6%; width:7.5em; animation-duration:6.2s; animation-delay:-3.7s; z-index:1;"></div>
+  <div class="sunflower" style="left:91.7%; bottom:12.7%; width:8.6em; animation-duration:5.57s; animation-delay:-1.19s; z-index:1;"></div>
+  <div class="sunflower" style="left:98.8%; bottom:16.3%; width:6.3em; animation-duration:5.44s; animation-delay:-0.4s; z-index:1;"></div>
+  <div class="sunflower" style="left:99.3%; bottom:6.3%; width:10.7em; animation-duration:5.87s; animation-delay:-1.71s; z-index:2;"></div>
+</div>
+  <div class="sunflower" style="left:33.8%; bottom:-0.8%; width:12.6em; animation-duration:3.89s; animation-delay:-2.27s; z-index:2;"></div>
+  <div class="sunflower" style="left:4.8%; bottom:-0.2%; width:12.2em; animation-duration:5.78s; animation-delay:-3.5s; z-index:2;"></div>
+  <div class="sunflower" style="left:19.9%; bottom:10.5%; width:9.5em; animation-duration:5.19s; animation-delay:-2.41s; z-index:1;"></div>
+  <div class="sunflower" style="left:93.7%; bottom:-1.1%; width:13.4em; animation-duration:4.5s; animation-delay:-3.42s; z-index:2;"></div>
+  <div class="sunflower" style="left:9.5%; bottom:4.2%; width:11.5em; animation-duration:4.23s; animation-delay:-1.67s; z-index:2;"></div>
+  <div class="sunflower" style="left:60.6%; bottom:5.4%; width:10.5em; animation-duration:3.95s; animation-delay:-3.76s; z-index:2;"></div>
+  <div class="sunflower" style="left:18.2%; bottom:11.6%; width:8.1em; animation-duration:4.55s; animation-delay:-1.66s; z-index:1;"></div>
+  <div class="sunflower" style="left:42.4%; bottom:4.0%; width:11.5em; animation-duration:5.48s; animation-delay:-3.02s; z-index:2;"></div>
+  <div class="sunflower" style="left:54.3%; bottom:8.5%; width:10.1em; animation-duration:5.55s; animation-delay:-2.85s; z-index:1;"></div>
+  <div class="sunflower" style="left:94.1%; bottom:0.4%; width:12.0em; animation-duration:5.62s; animation-delay:-3.39s; z-index:2;"></div>
+  <div class="sunflower" style="left:45.9%; bottom:-1.2%; width:13.1em; animation-duration:5.63s; animation-delay:-1.71s; z-index:2;"></div>
+  <div class="sunflower" style="left:83.8%; bottom:4.3%; width:11.2em; animation-duration:5.23s; animation-delay:-1.68s; z-index:2;"></div>
+  <div class="sunflower" style="left:42.7%; bottom:14.8%; width:8.0em; animation-duration:4.94s; animation-delay:-1.34s; z-index:1;"></div>
+  <div class="sunflower" style="left:3.9%; bottom:12.0%; width:8.4em; animation-duration:6.18s; animation-delay:-0.71s; z-index:1;"></div>
+  <div class="sunflower" style="left:25.9%; bottom:5.7%; width:10.6em; animation-duration:3.85s; animation-delay:-2.15s; z-index:2;"></div>
+  <div class="sunflower" style="left:14.5%; bottom:0.3%; width:11.3em; animation-duration:5.64s; animation-delay:-3.48s; z-index:2;"></div>
+  <div class="sunflower" style="left:22.3%; bottom:5.8%; width:11.0em; animation-duration:3.99s; animation-delay:-2.2s; z-index:2;"></div>
+  <div class="sunflower" style="left:51.8%; bottom:15.7%; width:7.5em; animation-duration:5.87s; animation-delay:-2.89s; z-index:1;"></div>
+  <div class="sunflower" style="left:38.7%; bottom:5.2%; width:11.3em; animation-duration:6.1s; animation-delay:-3.4s; z-index:2;"></div>
+  <div class="sunflower" style="left:15.3%; bottom:2.6%; width:10.8em; animation-duration:4.96s; animation-delay:-1.64s; z-index:2;"></div>
+  <div class="sunflower" style="left:23.7%; bottom:-1.9%; width:12.8em; animation-duration:4.69s; animation-delay:-1.73s; z-index:2;"></div>
+  <div class="sunflower" style="left:91.4%; bottom:11.8%; width:8.2em; animation-duration:5.28s; animation-delay:-1.3s; z-index:1;"></div>
+  <div class="sunflower" style="left:3.3%; bottom:16.0%; width:7.3em; animation-duration:5.9s; animation-delay:-0.81s; z-index:1;"></div>
+  <div class="sunflower" style="left:36.5%; bottom:6.0%; width:9.4em; animation-duration:5.32s; animation-delay:-3.75s; z-index:2;"></div>
+  <div class="sunflower" style="left:4.6%; bottom:2.2%; width:10.9em; animation-duration:4.62s; animation-delay:-3.79s; z-index:2;"></div>
+  <div class="sunflower" style="left:-2.0%; bottom:1.0%; width:11.1em; animation-duration:4.67s; animation-delay:-3.9s; z-index:2;"></div>
+  <div class="sunflower" style="left:83.7%; bottom:10.3%; width:8.0em; animation-duration:4.41s; animation-delay:-2.61s; z-index:1;"></div>
+  <div class="sunflower" style="left:87.3%; bottom:17.0%; width:7.1em; animation-duration:4.0s; animation-delay:-1.63s; z-index:1;"></div>
+  <div class="sunflower" style="left:89.8%; bottom:8.6%; width:8.5em; animation-duration:4.26s; animation-delay:-2.22s; z-index:1;"></div>
+  <div class="sunflower" style="left:92.2%; bottom:7.1%; width:8.9em; animation-duration:4.01s; animation-delay:-1.16s; z-index:1;"></div>
+  <div class="sunflower" style="left:95.8%; bottom:8.3%; width:9.9em; animation-duration:4.66s; animation-delay:-3.77s; z-index:1;"></div>
+  <div class="sunflower" style="left:99.8%; bottom:9.8%; width:9.2em; animation-duration:5.29s; animation-delay:-0.12s; z-index:1;"></div>
+  <div class="sunflower" style="left:101.6%; bottom:13.2%; width:7.4em; animation-duration:5.17s; animation-delay:-1.36s; z-index:1;"></div>
+  <div class="sunflower" style="left:87.4%; bottom:-0.3%; width:12.3em; animation-duration:5.52s; animation-delay:-1.64s; z-index:2;"></div>
+  <div class="sunflower" style="left:93.8%; bottom:10.8%; width:7.9em; animation-duration:4.23s; animation-delay:-2.71s; z-index:1;"></div>
+  <div class="sunflower" style="left:97.9%; bottom:1.9%; width:10.9em; animation-duration:4.04s; animation-delay:-3.84s; z-index:2;"></div>
+</div>
+
+<div class="bee" style="left:35.5%; top:23.4%; animation-name:buzz-b; animation-duration:12.46s; animation-delay:-3.2s; transform: scale(1.04);" aria-hidden="true">
   <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
 </div>
-<div class="bee bee-b" aria-hidden="true">
+<div class="bee" style="left:9.9%; top:22.5%; animation-name:buzz-b; animation-duration:10.94s; animation-delay:-3.13s; transform: scale(1.17);" aria-hidden="true">
   <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
 </div>
-<div class="bee bee-c" aria-hidden="true">
+<div class="bee" style="left:49.5%; top:27.0%; animation-name:buzz-c; animation-duration:8.67s; animation-delay:-1.86s; transform: scale(1.3);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:71.7%; top:31.1%; animation-name:buzz-c; animation-duration:11.68s; animation-delay:-1.82s; transform: scale(0.91);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:35.7%; top:25.3%; animation-name:buzz-a; animation-duration:9.7s; animation-delay:-1.33s; transform: scale(0.95);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:22.5%; top:53.7%; animation-name:buzz-a; animation-duration:11.34s; animation-delay:-1.09s; transform: scale(1.19);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:22.9%; top:40.8%; animation-name:buzz-b; animation-duration:10.89s; animation-delay:-0.06s; transform: scale(1.22);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:45.4%; top:26.5%; animation-name:buzz-c; animation-duration:12.24s; animation-delay:-3.32s; transform: scale(1.31);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:92.9%; top:60.0%; animation-name:buzz-b; animation-duration:6.98s; animation-delay:-5.39s; transform: scale(1.03);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:33.1%; top:39.2%; animation-name:buzz-c; animation-duration:11.54s; animation-delay:-3.12s; transform: scale(1.14);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:75.6%; top:21.7%; animation-name:buzz-c; animation-duration:7.22s; animation-delay:-3.67s; transform: scale(1.18);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:20.3%; top:57.1%; animation-name:buzz-b; animation-duration:11.23s; animation-delay:-4.0s; transform: scale(1.23);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:91.4%; top:35.4%; animation-name:buzz-b; animation-duration:10.96s; animation-delay:-5.49s; transform: scale(0.85);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:93.4%; top:19.2%; animation-name:buzz-c; animation-duration:11.93s; animation-delay:-1.16s; transform: scale(0.84);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:78.0%; top:61.1%; animation-name:buzz-c; animation-duration:12.12s; animation-delay:-5.06s; transform: scale(1.08);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:4.0%; top:53.2%; animation-name:buzz-c; animation-duration:10.4s; animation-delay:-2.84s; transform: scale(1.31);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:41.9%; top:56.4%; animation-name:buzz-a; animation-duration:6.67s; animation-delay:-4.72s; transform: scale(1.05);" aria-hidden="true">
+  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
+</div>
+<div class="bee" style="left:72.3%; top:32.3%; animation-name:buzz-c; animation-duration:9.01s; animation-delay:-5.21s; transform: scale(1.3);" aria-hidden="true">
   <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
 </div>
 
@@ -290,12 +411,10 @@
     <div class="envelope">
       <div class="shadow"></div>
 
-      <!-- Back of the envelope: blue lining. -->
       <svg class="face back" viewBox="0 0 220 140" aria-hidden="true">
         <rect x=".5" y=".5" width="219" height="139" rx="3" style="fill: var(--lining); stroke: var(--fold)" stroke-width="1"/>
       </svg>
 
-      <!-- The letter. Edit the text inside .letter-text. -->
       <div class="letter">
         <div class="letter-body">
           <div class="letter-text">
@@ -306,7 +425,6 @@
         </div>
       </div>
 
-      <!-- Front pocket: three folded panels. -->
       <svg class="face front" viewBox="0 0 220 140" aria-hidden="true">
         <polygon points="0,0 110,78 0,140" style="fill: var(--env-2); stroke: var(--fold)" stroke-width="1"/>
         <polygon points="220,0 110,78 220,140" style="fill: var(--env-2); stroke: var(--fold)" stroke-width="1"/>
@@ -314,7 +432,6 @@
         <text x="110" y="124" text-anchor="middle" class="c-blue" style="font: 700 8px var(--font-ui)" letter-spacing="3">PAR AVION</text>
       </svg>
 
-      <!-- Flap: outside face has the wax seal, inside face is the lining. -->
       <div class="flap">
         <svg class="outside" viewBox="0 0 220 78" aria-hidden="true">
           <polygon points="0,0 220,0 110,78" style="fill: var(--env); stroke: var(--fold)" stroke-width="1"/>
@@ -338,10 +455,9 @@
     var btn = document.getElementById('toggle');
     var text = stage.querySelector('.letter-text');
 
-    // Measure the text and set how much taller the paper must be.
     function fit() {
       var u = parseFloat(getComputedStyle(stage).fontSize);
-      var need = text.offsetHeight + 1.76 * u; // text + the paper's top and bottom padding
+      var need = text.offsetHeight + 1.76 * u;
       var extra = Math.max(0, (need - 13 * u) / u);
       stage.style.setProperty('--extra', extra.toFixed(2) + 'em');
     }
