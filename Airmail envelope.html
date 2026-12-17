@@ -9,10 +9,6 @@
   :root {
     --sky-1: #c9d6de;
     --sky-2: #e8ecee;
-    --cloud: rgba(255, 255, 255, .75);
-    --cloud-shadow: rgba(120, 135, 145, .35);
-    --field: #6b8e3a;
-    --field-dark: #567029;
     --fg: #2c3a33;
     --muted: #4c5c53;
     --btn: #2c3a33;
@@ -34,22 +30,20 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --sky-1: #2a323a; --sky-2: #3a4450;
-      --cloud: rgba(210, 218, 224, .25);
-      --cloud-shadow: rgba(0, 0, 0, .3);
-      --field: #37471f; --field-dark: #263114;
       --fg: #e7ece4; --muted: #a9b6ac;
       --btn: #e7ece4; --btn-fg: #232b24; --shadow: rgba(0, 0, 0, .6);
       color-scheme: dark;
     }
   }
 
-  html { height: 100%; }
+  html { height: 100%; overflow: hidden; }
   body {
     margin: 0;
-    min-height: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
     position: relative;
-    overflow-x: hidden;
-    background: linear-gradient(to bottom, var(--sky-1) 0%, var(--sky-2) 62%, var(--field) 63%, var(--field-dark) 100%);
+    background: url("images/sky.jpg") center / cover no-repeat, linear-gradient(to bottom, var(--sky-1) 0%, var(--sky-2) 100%);
     color: var(--fg);
     font-family: var(--font-ui);
     padding: 24px 16px;
@@ -60,50 +54,141 @@
     box-sizing: border-box;
   }
 
-  .clouds {
-    position: fixed;
-    inset: 0 0 38% 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-  .clouds::before, .clouds::after {
-    content: "";
-    position: absolute;
-    top: 8%;
-    width: 60%;
-    height: 26%;
-    background:
-      radial-gradient(ellipse 28% 70% at 20% 60%, var(--cloud), transparent 70%),
-      radial-gradient(ellipse 35% 80% at 50% 40%, var(--cloud), transparent 70%),
-      radial-gradient(ellipse 28% 70% at 80% 60%, var(--cloud), transparent 70%),
-      radial-gradient(ellipse 50% 50% at 50% 75%, var(--cloud-shadow), transparent 75%);
-    filter: blur(1px);
-    animation: drift 70s linear infinite;
-  }
-  .clouds::before { left: -30%; animation-delay: 0s; }
-  .clouds::after { left: 40%; top: 20%; transform: scale(.7); animation-delay: -30s; animation-duration: 90s; }
-  @keyframes drift {
-    from { transform: translateX(0); }
-    to   { transform: translateX(140vw); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) body {
+      background: linear-gradient(rgba(20, 26, 36, .35), rgba(20, 26, 36, .35)), url("images/sky.jpg") center / cover no-repeat, linear-gradient(to bottom, var(--sky-1) 0%, var(--sky-2) 100%);
+    }
   }
 
-  /* Ground band behind the flowers. */
+  /* Hanging stars swaying from the top of the sky. */
+  .hanging-stars {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 30vh;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .star-hanger {
+    position: absolute;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+    animation: star-swing 5.5s ease-in-out infinite;
+  }
+  .star-string {
+    width: 1.5px;
+    height: var(--cord, 64px);
+    background: rgba(140, 112, 74, .68);
+  }
+  .star-charm {
+    width: var(--star-size, 44px);
+    height: var(--star-size, 44px);
+    margin-top: -3px;
+    background: url("images/star.png") no-repeat center / contain;
+    filter: drop-shadow(0 2px 6px rgba(255, 214, 92, .45));
+    animation: star-twinkle 3.2s ease-in-out infinite;
+  }
+  @keyframes star-swing {
+    0%, 100% { transform: rotate(-4.5deg); }
+    50%      { transform: rotate(4.5deg); }
+  }
+  @keyframes star-twinkle {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.1); }
+  }
+
+  /* Pixel clouds: each one drifts back and forth and bobs up and down. */
+  .cloud {
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    width: var(--w, 240px);
+    aspect-ratio: 331 / 218;
+    background: url("images/cloud.png") no-repeat center / contain;
+    image-rendering: pixelated;
+    animation: cloud-bob 6s ease-in-out infinite, cloud-drift 40s ease-in-out infinite alternate;
+  }
+  @keyframes cloud-bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-14px); }
+  }
+  @keyframes cloud-drift {
+    0%   { translate: -20px 0; }
+    100% { translate: 20px 0; }
+  }
+
+  /* Yellow sparkles overlapping the envelope corners and sky, never settling in the center. */
+  .sparkles {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    width: var(--sw, 56px);
+    aspect-ratio: 1;
+    background: url("images/sparkle.png") no-repeat center / contain;
+    animation: sparkle-bob 5.4s ease-in-out infinite, sparkle-drift 32s ease-in-out infinite alternate, sparkle-glow 3.4s ease-in-out infinite;
+  }
+  @keyframes sparkle-bob {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-9px) rotate(5deg); }
+  }
+  @keyframes sparkle-drift {
+    0%   { translate: -12px 0; }
+    100% { translate: 12px 0; }
+  }
+  @keyframes sparkle-glow {
+    0%, 100% { opacity: .82; }
+    50%      { opacity: 1; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cloud,
+    :root:not([data-theme="light"]) .hanging-stars { filter: brightness(.65); }
+  }
+
+  /* Ground: a short green base, hidden under the grass tufts. */
   .field {
     position: fixed;
     left: 0; right: 0; bottom: 0;
-    height: 40%;
+    height: 14%;
     z-index: 0;
     pointer-events: none;
-    background: linear-gradient(to bottom, var(--field) 0%, var(--field-dark) 100%);
+    background: #5aa82a;
   }
 
-  /* Sunflowers: real artwork, each one swaying on its own stem. */
+  /* Grass tufts: kept low around the lower stems, behind the flowers. */
+  .grass {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 30%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .tuft {
+    position: absolute;
+    aspect-ratio: 415 / 264;
+    background: url("images/grass-tuft.png") no-repeat bottom center / 100% 100%;
+    image-rendering: pixelated;
+    transform-origin: 50% 100%;
+    animation: grass-sway 3.5s ease-in-out infinite;
+  }
+  @keyframes grass-sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50%      { transform: rotate(5deg); }
+  }
+
+  /* Sunflowers: sit in front of the low grass so their blossoms aren't covered. */
   .sunflowers {
     position: fixed;
     left: 0; right: 0; bottom: 0;
     height: 48%;
-    z-index: 0;
+    z-index: 2;
     pointer-events: none;
   }
   .sunflower {
@@ -123,12 +208,44 @@
     50%      { transform: rotate(4deg); }
   }
 
-  /* Bees, bigger now, looping lazily above the field. */
+  /* Wildflowers nestled along the lower grass and stems. */
+  .wildflowers {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 18%;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .wildflower {
+    position: absolute;
+    width: 34px;
+    height: 44px;
+    transform-origin: 50% 100%;
+    animation: wildflower-sway 4s ease-in-out infinite;
+  }
+  .wildflower svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  @keyframes wildflower-sway {
+    0%, 100% { transform: rotate(-6deg); }
+    50%      { transform: rotate(6deg); }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .grass,
+    :root:not([data-theme="light"]) .wildflowers,
+    :root:not([data-theme="light"]) .field { filter: brightness(.55); }
+  }
+
+  /* Bees buzzing around the flower patch near the bottom. */
   .bee {
     position: fixed;
-    z-index: 2;
-    width: 34px;
-    height: 24px;
+    z-index: 3;
+    width: 32px;
+    height: 22px;
     pointer-events: none;
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
@@ -136,33 +253,25 @@
   .bee svg { width: 100%; height: 100%; display: block; }
   @keyframes buzz-a {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    25%      { transform: translate(34px, -26px) rotate(10deg); }
-    50%      { transform: translate(60px, 8px) rotate(-6deg); }
-    75%      { transform: translate(24px, 28px) rotate(8deg); }
+    25%      { transform: translate(22px, -14px) rotate(8deg); }
+    50%      { transform: translate(38px, 4px) rotate(-6deg); }
+    75%      { transform: translate(16px, 12px) rotate(6deg); }
   }
   @keyframes buzz-b {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    30%      { transform: translate(-40px, 18px) rotate(-10deg); }
-    60%      { transform: translate(-18px, -28px) rotate(6deg); }
+    30%      { transform: translate(-26px, 10px) rotate(-8deg); }
+    60%      { transform: translate(-12px, -15px) rotate(6deg); }
   }
   @keyframes buzz-c {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    40%      { transform: translate(28px, 22px) rotate(8deg); }
-    70%      { transform: translate(-26px, -12px) rotate(-10deg); }
+    40%      { transform: translate(18px, 11px) rotate(7deg); }
+    70%      { transform: translate(-18px, -8px) rotate(-8deg); }
   }
 
-  .page { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 2.5rem; min-width: 0; }
-
-  .kicker {
-    margin: 0;
-    font-size: .75rem;
-    font-weight: 700;
-    letter-spacing: .28em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
+  .page { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; min-width: 0; }
 
   .stage {
+    outline-offset: 8px;
     --u: min(16px, calc((100vw - 40px) / 22));
     --extra: 0em;
     font-size: var(--u);
@@ -173,13 +282,17 @@
   }
 
   .envelope {
+    --rx: 0deg;
+    --ry: 0deg;
+    --lift: 0em;
     position: relative;
     width: 22em;
     height: 14em;
     perspective: 70em;
-    transition: transform .3s ease;
+    transform: perspective(60em) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform .5s ease;
   }
-  .stage:not(.open):hover .envelope { transform: translateY(-.3em); }
+  .envelope.tilting { --lift: -.3em; transition: transform .12s ease-out; }
 
   .shadow {
     position: absolute;
@@ -191,11 +304,77 @@
 
   .face { position: absolute; display: block; }
   .back  { inset: 0; width: 100%; height: 100%; z-index: 0; }
-  .front { inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+  /* Front pocket sits above the flowers (z-index: 3) so stems stay inside the envelope. */
+  .front { inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 
   .c-env  { fill: var(--env); }
   .c-red  { fill: var(--red); }
   .c-blue { fill: var(--blue); }
+
+  /* Flowers sit ABOVE the letter (z-index: 2) and BELOW the front envelope pocket (z-index: 4). */
+  .bouquet-pocket {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .bouquet-item {
+    position: absolute;
+    bottom: 1.8em;
+    transform-origin: bottom center;
+    opacity: 0;
+    visibility: hidden;
+    transition: transform .8s cubic-bezier(.3, .8, .3, 1) 0s, opacity .35s ease 0s, visibility 0s linear .35s;
+  }
+  .bouquet-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: .35em;
+  }
+
+  /* Left: flowers(2).png (leaning left) */
+  .bouquet-left {
+    left: 25%;
+    width: 8.6em;
+    height: 10.6em;
+    transform: translate3d(-50%, 2.5em, 0) scale(.9);
+  }
+  .stage.open .bouquet-left {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(-50%, -4.4em, 0) rotate(-12deg) scale(1);
+    transition: transform .95s cubic-bezier(.25, .85, .3, 1) .45s, opacity .45s ease .45s, visibility 0s linear .45s;
+  }
+
+  /* Right: flowers(1).png (leaning right) */
+  .bouquet-right {
+    left: 75%;
+    width: 8.8em;
+    height: 10.8em;
+    transform: translate3d(-50%, 2.5em, 0) scale(.9);
+  }
+  .stage.open .bouquet-right {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(-50%, -4.2em, 0) rotate(12deg) scale(1);
+    transition: transform .95s cubic-bezier(.25, .85, .3, 1) .45s, opacity .45s ease .45s, visibility 0s linear .45s;
+  }
+
+  /* Middle: flowers.png (first flowers centered to balance colors) */
+  .bouquet-mid {
+    left: 50%;
+    width: 9.2em;
+    height: 11.2em;
+    transform: translate3d(-50%, 2.5em, 0) scale(.9);
+  }
+  .stage.open .bouquet-mid {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(-50%, -4.6em, 0) rotate(0deg) scale(1);
+    transition: transform .95s cubic-bezier(.25, .85, .3, 1) .5s, opacity .45s ease .5s, visibility 0s linear .5s;
+  }
 
   .letter {
     position: absolute;
@@ -206,8 +385,11 @@
     border-radius: .25em;
     box-shadow: 0 .15em .7em rgba(20, 30, 45, .22);
     transform: translateY(0) rotate(0deg);
-    transition: transform .8s cubic-bezier(.45, .05, .3, 1) 0s, height .8s ease 0s;
+    transition: transform .8s cubic-bezier(.45, .05, .3, 1) 0s, height .8s ease 0s, box-shadow .3s ease;
     overflow: hidden;
+  }
+  .stage.open .letter:hover {
+    box-shadow: 0 .35em 1.2em rgba(20, 30, 45, .34);
   }
   .letter-body {
     font-family: var(--font-hand);
@@ -229,7 +411,7 @@
     left: 0; top: 0;
     width: 100%;
     height: 7.8em;
-    z-index: 4;
+    z-index: 5;
     transform-origin: top center;
     transform-style: preserve-3d;
     transform: rotateX(0deg);
@@ -240,8 +422,9 @@
 
   .stage.open .letter {
     height: calc(13em + var(--extra));
-    transform: translateY(calc(-10em - var(--extra))) rotate(-1.2deg);
-    transition: transform .95s cubic-bezier(.3, .8, .3, 1) .5s, height .95s ease .5s;
+    transform: translateY(calc(-11.5em - var(--extra))) rotate(-1.2deg);
+    transition: transform .95s cubic-bezier(.3, .8, .3, 1) .5s, height .95s ease .5s, box-shadow .3s ease;
+    cursor: zoom-in;
   }
   .stage.open .flap {
     transform: rotateX(180deg);
@@ -249,165 +432,126 @@
     transition: transform .7s ease 0s, z-index 0s .35s;
   }
 
-  .toggle {
-    font: 500 1rem/1 var(--font-ui);
-    color: var(--btn-fg);
-    background: var(--btn);
-    border: 0;
-    border-radius: .5rem;
-    padding: .9rem 1.4rem;
-    cursor: pointer;
-    min-width: 12.5rem;
+  .hint {
+    margin: 0;
+    font-size: .875rem;
+    color: #fff6e0;
+    background: rgba(44, 58, 51, .78);
+    padding: .45rem 1rem;
+    border-radius: 999px;
+    text-align: center;
   }
-  .toggle:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-  .hint { margin: -1.5rem 0 0; font-size: .875rem; color: var(--muted); text-align: center; }
+
+  /* Full-letter pop-out modal when clicking the letter inside the envelope. */
+  .letter-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: rgba(24, 30, 36, .58);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .35s ease;
+  }
+  .letter-modal.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .letter-sheet {
+    position: relative;
+    width: min(520px, 100%);
+    max-height: 82dvh;
+    overflow-y: auto;
+    background: var(--paper);
+    border-radius: 10px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .38);
+    transform: translateY(48px) scale(.62) rotate(-2.5deg);
+    opacity: 0;
+    transition: transform .55s cubic-bezier(.22, 1.15, .36, 1), opacity .35s ease;
+    box-sizing: border-box;
+  }
+  .letter-modal.show .letter-sheet {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  .letter-sheet-body {
+    font-family: var(--font-hand);
+    font-size: clamp(1.35rem, 3.6vw, 1.75rem);
+    line-height: 1.6;
+    color: var(--ink);
+    padding: 2.4rem 1.8rem 2rem 2.6rem;
+    min-height: 300px;
+    box-sizing: border-box;
+    background:
+      linear-gradient(to right, transparent 1.75rem, rgba(210, 59, 47, .35) 1.75rem, rgba(210, 59, 47, .35) calc(1.75rem + 1.5px), transparent calc(1.75rem + 1.5px)),
+      linear-gradient(to bottom, transparent calc(1.6em - 1px), var(--rule) calc(1.6em - 1px)) 0 2.3rem / 100% 1.6em;
+  }
+  .letter-sheet-body p { margin: 0 0 .85em; }
+  .letter-sheet-body .sign { margin-top: 1.2em; margin-bottom: 0; font-weight: 700; text-align: right; }
+  .modal-close {
+    position: sticky;
+    top: 12px;
+    float: right;
+    margin: 12px 12px 0 0;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(44, 58, 51, .12);
+    color: var(--ink);
+    font: 700 1.2rem/1 var(--font-ui);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .modal-close:hover { background: rgba(44, 58, 51, .22); transform: scale(1.06); }
+
+  /* Phones: smaller clouds, bigger stars & sparkles, fewer bees, balanced flowers. */
+  @media (max-width: 600px) {
+    .cloud { width: calc(var(--w) * .44); }
+    .sparkle { width: calc(var(--sw) * 1.15); }
+    .star-charm { width: calc(var(--star-size) * 1.15); height: calc(var(--star-size) * 1.15); }
+    #bees .bee:nth-child(n+8) { display: none; }
+    .sunflower { font-size: 12px; }
+    .wildflower { transform: scale(1.25); }
+    .bouquet-left { width: 8.8em; height: 10.6em; }
+    .stage.open .bouquet-left { transform: translate3d(-50%, -3.8em, 0) rotate(-12deg) scale(1); }
+    .bouquet-right { width: 9em; height: 10.8em; }
+    .stage.open .bouquet-right { transform: translate3d(-50%, -3.6em, 0) rotate(12deg) scale(1); }
+    .bouquet-mid { width: 9.4em; height: 11.4em; }
+    .stage.open .bouquet-mid { transform: translate3d(-50%, -4.0em, 0) rotate(0deg) scale(1); }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     * { transition-duration: .01s !important; transition-delay: 0s !important; }
-    .clouds::before, .clouds::after, .bee, .sunflower { animation: none !important; }
+    .cloud, .bee, .sunflower, .tuft, .wildflower, .sparkle, .star-hanger, .star-charm { animation: none !important; }
   }
 </style>
 </head>
 <body>
 
-<div class="clouds" aria-hidden="true"></div>
+<div class="hanging-stars" id="hanging-stars" aria-hidden="true"></div>
+
+<div id="clouds" aria-hidden="true"></div>
+
+<div class="sparkles" id="sparkles" aria-hidden="true"></div>
+
 <div class="field" aria-hidden="true"></div>
 
-<div class="sunflowers" aria-hidden="true">
-  <div class="sunflower" style="left:-0.4%; bottom:9.2%; width:9.9em; animation-duration:4.92s; animation-delay:-1.97s; z-index:1;"></div>
-  <div class="sunflower" style="left:0.4%; bottom:1.7%; width:11.7em; animation-duration:5.31s; animation-delay:-0.83s; z-index:2;"></div>
-  <div class="sunflower" style="left:3.3%; bottom:4.1%; width:10.1em; animation-duration:5.74s; animation-delay:-1.23s; z-index:2;"></div>
-  <div class="sunflower" style="left:3.0%; bottom:17.6%; width:7.1em; animation-duration:5.37s; animation-delay:-1.54s; z-index:1;"></div>
-  <div class="sunflower" style="left:9.3%; bottom:-1.7%; width:13.0em; animation-duration:3.94s; animation-delay:-3.24s; z-index:2;"></div>
-  <div class="sunflower" style="left:9.8%; bottom:-1.4%; width:12.7em; animation-duration:4.86s; animation-delay:-0.63s; z-index:2;"></div>
-  <div class="sunflower" style="left:17.1%; bottom:10.8%; width:8.5em; animation-duration:5.39s; animation-delay:-2.17s; z-index:1;"></div>
-  <div class="sunflower" style="left:15.8%; bottom:18.0%; width:7.0em; animation-duration:5.82s; animation-delay:-1.17s; z-index:1;"></div>
-  <div class="sunflower" style="left:21.7%; bottom:2.6%; width:11.0em; animation-duration:3.97s; animation-delay:-0.93s; z-index:2;"></div>
-  <div class="sunflower" style="left:22.2%; bottom:14.9%; width:6.8em; animation-duration:6.1s; animation-delay:-0.61s; z-index:1;"></div>
-  <div class="sunflower" style="left:25.6%; bottom:2.2%; width:12.4em; animation-duration:4.93s; animation-delay:-0.08s; z-index:2;"></div>
-  <div class="sunflower" style="left:27.9%; bottom:-0.5%; width:12.7em; animation-duration:5.67s; animation-delay:-2.92s; z-index:2;"></div>
-  <div class="sunflower" style="left:31.8%; bottom:4.7%; width:11.6em; animation-duration:5.62s; animation-delay:-3.53s; z-index:2;"></div>
-  <div class="sunflower" style="left:32.7%; bottom:0.0%; width:11.4em; animation-duration:5.71s; animation-delay:-3.29s; z-index:2;"></div>
-  <div class="sunflower" style="left:40.3%; bottom:6.9%; width:9.2em; animation-duration:5.56s; animation-delay:-3.48s; z-index:2;"></div>
-  <div class="sunflower" style="left:40.7%; bottom:0.3%; width:12.0em; animation-duration:4.31s; animation-delay:-2.92s; z-index:2;"></div>
-  <div class="sunflower" style="left:48.3%; bottom:14.1%; width:7.0em; animation-duration:5.92s; animation-delay:-3.16s; z-index:1;"></div>
-  <div class="sunflower" style="left:45.0%; bottom:15.1%; width:7.3em; animation-duration:4.04s; animation-delay:-0.04s; z-index:1;"></div>
-  <div class="sunflower" style="left:49.7%; bottom:3.2%; width:11.7em; animation-duration:4.59s; animation-delay:-2.81s; z-index:2;"></div>
-  <div class="sunflower" style="left:48.9%; bottom:-0.2%; width:12.5em; animation-duration:4.38s; animation-delay:-1.59s; z-index:2;"></div>
-  <div class="sunflower" style="left:56.3%; bottom:7.1%; width:10.7em; animation-duration:4.96s; animation-delay:-1.7s; z-index:1;"></div>
-  <div class="sunflower" style="left:59.2%; bottom:1.7%; width:11.0em; animation-duration:5.98s; animation-delay:-0.73s; z-index:2;"></div>
-  <div class="sunflower" style="left:61.4%; bottom:1.8%; width:12.2em; animation-duration:6.06s; animation-delay:-3.21s; z-index:2;"></div>
-  <div class="sunflower" style="left:65.4%; bottom:15.6%; width:7.0em; animation-duration:4.81s; animation-delay:-3.58s; z-index:1;"></div>
-  <div class="sunflower" style="left:65.9%; bottom:17.3%; width:5.7em; animation-duration:5.49s; animation-delay:-2.97s; z-index:1;"></div>
-  <div class="sunflower" style="left:70.4%; bottom:9.9%; width:8.4em; animation-duration:4.22s; animation-delay:-1.12s; z-index:1;"></div>
-  <div class="sunflower" style="left:71.8%; bottom:2.6%; width:11.5em; animation-duration:5.85s; animation-delay:-1.54s; z-index:2;"></div>
-  <div class="sunflower" style="left:73.0%; bottom:16.3%; width:6.0em; animation-duration:3.84s; animation-delay:-2.92s; z-index:1;"></div>
-  <div class="sunflower" style="left:79.7%; bottom:-0.8%; width:11.9em; animation-duration:4.69s; animation-delay:-1.71s; z-index:2;"></div>
-  <div class="sunflower" style="left:77.9%; bottom:5.2%; width:11.2em; animation-duration:6.15s; animation-delay:-1.37s; z-index:2;"></div>
-  <div class="sunflower" style="left:86.8%; bottom:9.7%; width:8.2em; animation-duration:3.88s; animation-delay:-3.93s; z-index:1;"></div>
-  <div class="sunflower" style="left:88.0%; bottom:12.0%; width:9.0em; animation-duration:3.85s; animation-delay:-1.46s; z-index:1;"></div>
-  <div class="sunflower" style="left:91.3%; bottom:12.6%; width:7.5em; animation-duration:6.2s; animation-delay:-3.7s; z-index:1;"></div>
-  <div class="sunflower" style="left:91.7%; bottom:12.7%; width:8.6em; animation-duration:5.57s; animation-delay:-1.19s; z-index:1;"></div>
-  <div class="sunflower" style="left:98.8%; bottom:16.3%; width:6.3em; animation-duration:5.44s; animation-delay:-0.4s; z-index:1;"></div>
-  <div class="sunflower" style="left:99.3%; bottom:6.3%; width:10.7em; animation-duration:5.87s; animation-delay:-1.71s; z-index:2;"></div>
-</div>
-  <div class="sunflower" style="left:33.8%; bottom:-0.8%; width:12.6em; animation-duration:3.89s; animation-delay:-2.27s; z-index:2;"></div>
-  <div class="sunflower" style="left:4.8%; bottom:-0.2%; width:12.2em; animation-duration:5.78s; animation-delay:-3.5s; z-index:2;"></div>
-  <div class="sunflower" style="left:19.9%; bottom:10.5%; width:9.5em; animation-duration:5.19s; animation-delay:-2.41s; z-index:1;"></div>
-  <div class="sunflower" style="left:93.7%; bottom:-1.1%; width:13.4em; animation-duration:4.5s; animation-delay:-3.42s; z-index:2;"></div>
-  <div class="sunflower" style="left:9.5%; bottom:4.2%; width:11.5em; animation-duration:4.23s; animation-delay:-1.67s; z-index:2;"></div>
-  <div class="sunflower" style="left:60.6%; bottom:5.4%; width:10.5em; animation-duration:3.95s; animation-delay:-3.76s; z-index:2;"></div>
-  <div class="sunflower" style="left:18.2%; bottom:11.6%; width:8.1em; animation-duration:4.55s; animation-delay:-1.66s; z-index:1;"></div>
-  <div class="sunflower" style="left:42.4%; bottom:4.0%; width:11.5em; animation-duration:5.48s; animation-delay:-3.02s; z-index:2;"></div>
-  <div class="sunflower" style="left:54.3%; bottom:8.5%; width:10.1em; animation-duration:5.55s; animation-delay:-2.85s; z-index:1;"></div>
-  <div class="sunflower" style="left:94.1%; bottom:0.4%; width:12.0em; animation-duration:5.62s; animation-delay:-3.39s; z-index:2;"></div>
-  <div class="sunflower" style="left:45.9%; bottom:-1.2%; width:13.1em; animation-duration:5.63s; animation-delay:-1.71s; z-index:2;"></div>
-  <div class="sunflower" style="left:83.8%; bottom:4.3%; width:11.2em; animation-duration:5.23s; animation-delay:-1.68s; z-index:2;"></div>
-  <div class="sunflower" style="left:42.7%; bottom:14.8%; width:8.0em; animation-duration:4.94s; animation-delay:-1.34s; z-index:1;"></div>
-  <div class="sunflower" style="left:3.9%; bottom:12.0%; width:8.4em; animation-duration:6.18s; animation-delay:-0.71s; z-index:1;"></div>
-  <div class="sunflower" style="left:25.9%; bottom:5.7%; width:10.6em; animation-duration:3.85s; animation-delay:-2.15s; z-index:2;"></div>
-  <div class="sunflower" style="left:14.5%; bottom:0.3%; width:11.3em; animation-duration:5.64s; animation-delay:-3.48s; z-index:2;"></div>
-  <div class="sunflower" style="left:22.3%; bottom:5.8%; width:11.0em; animation-duration:3.99s; animation-delay:-2.2s; z-index:2;"></div>
-  <div class="sunflower" style="left:51.8%; bottom:15.7%; width:7.5em; animation-duration:5.87s; animation-delay:-2.89s; z-index:1;"></div>
-  <div class="sunflower" style="left:38.7%; bottom:5.2%; width:11.3em; animation-duration:6.1s; animation-delay:-3.4s; z-index:2;"></div>
-  <div class="sunflower" style="left:15.3%; bottom:2.6%; width:10.8em; animation-duration:4.96s; animation-delay:-1.64s; z-index:2;"></div>
-  <div class="sunflower" style="left:23.7%; bottom:-1.9%; width:12.8em; animation-duration:4.69s; animation-delay:-1.73s; z-index:2;"></div>
-  <div class="sunflower" style="left:91.4%; bottom:11.8%; width:8.2em; animation-duration:5.28s; animation-delay:-1.3s; z-index:1;"></div>
-  <div class="sunflower" style="left:3.3%; bottom:16.0%; width:7.3em; animation-duration:5.9s; animation-delay:-0.81s; z-index:1;"></div>
-  <div class="sunflower" style="left:36.5%; bottom:6.0%; width:9.4em; animation-duration:5.32s; animation-delay:-3.75s; z-index:2;"></div>
-  <div class="sunflower" style="left:4.6%; bottom:2.2%; width:10.9em; animation-duration:4.62s; animation-delay:-3.79s; z-index:2;"></div>
-  <div class="sunflower" style="left:-2.0%; bottom:1.0%; width:11.1em; animation-duration:4.67s; animation-delay:-3.9s; z-index:2;"></div>
-  <div class="sunflower" style="left:83.7%; bottom:10.3%; width:8.0em; animation-duration:4.41s; animation-delay:-2.61s; z-index:1;"></div>
-  <div class="sunflower" style="left:87.3%; bottom:17.0%; width:7.1em; animation-duration:4.0s; animation-delay:-1.63s; z-index:1;"></div>
-  <div class="sunflower" style="left:89.8%; bottom:8.6%; width:8.5em; animation-duration:4.26s; animation-delay:-2.22s; z-index:1;"></div>
-  <div class="sunflower" style="left:92.2%; bottom:7.1%; width:8.9em; animation-duration:4.01s; animation-delay:-1.16s; z-index:1;"></div>
-  <div class="sunflower" style="left:95.8%; bottom:8.3%; width:9.9em; animation-duration:4.66s; animation-delay:-3.77s; z-index:1;"></div>
-  <div class="sunflower" style="left:99.8%; bottom:9.8%; width:9.2em; animation-duration:5.29s; animation-delay:-0.12s; z-index:1;"></div>
-  <div class="sunflower" style="left:101.6%; bottom:13.2%; width:7.4em; animation-duration:5.17s; animation-delay:-1.36s; z-index:1;"></div>
-  <div class="sunflower" style="left:87.4%; bottom:-0.3%; width:12.3em; animation-duration:5.52s; animation-delay:-1.64s; z-index:2;"></div>
-  <div class="sunflower" style="left:93.8%; bottom:10.8%; width:7.9em; animation-duration:4.23s; animation-delay:-2.71s; z-index:1;"></div>
-  <div class="sunflower" style="left:97.9%; bottom:1.9%; width:10.9em; animation-duration:4.04s; animation-delay:-3.84s; z-index:2;"></div>
-</div>
-
-<div class="bee" style="left:35.5%; top:23.4%; animation-name:buzz-b; animation-duration:12.46s; animation-delay:-3.2s; transform: scale(1.04);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:9.9%; top:22.5%; animation-name:buzz-b; animation-duration:10.94s; animation-delay:-3.13s; transform: scale(1.17);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:49.5%; top:27.0%; animation-name:buzz-c; animation-duration:8.67s; animation-delay:-1.86s; transform: scale(1.3);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:71.7%; top:31.1%; animation-name:buzz-c; animation-duration:11.68s; animation-delay:-1.82s; transform: scale(0.91);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:35.7%; top:25.3%; animation-name:buzz-a; animation-duration:9.7s; animation-delay:-1.33s; transform: scale(0.95);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:22.5%; top:53.7%; animation-name:buzz-a; animation-duration:11.34s; animation-delay:-1.09s; transform: scale(1.19);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:22.9%; top:40.8%; animation-name:buzz-b; animation-duration:10.89s; animation-delay:-0.06s; transform: scale(1.22);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:45.4%; top:26.5%; animation-name:buzz-c; animation-duration:12.24s; animation-delay:-3.32s; transform: scale(1.31);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:92.9%; top:60.0%; animation-name:buzz-b; animation-duration:6.98s; animation-delay:-5.39s; transform: scale(1.03);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:33.1%; top:39.2%; animation-name:buzz-c; animation-duration:11.54s; animation-delay:-3.12s; transform: scale(1.14);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:75.6%; top:21.7%; animation-name:buzz-c; animation-duration:7.22s; animation-delay:-3.67s; transform: scale(1.18);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:20.3%; top:57.1%; animation-name:buzz-b; animation-duration:11.23s; animation-delay:-4.0s; transform: scale(1.23);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:91.4%; top:35.4%; animation-name:buzz-b; animation-duration:10.96s; animation-delay:-5.49s; transform: scale(0.85);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:93.4%; top:19.2%; animation-name:buzz-c; animation-duration:11.93s; animation-delay:-1.16s; transform: scale(0.84);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:78.0%; top:61.1%; animation-name:buzz-c; animation-duration:12.12s; animation-delay:-5.06s; transform: scale(1.08);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:4.0%; top:53.2%; animation-name:buzz-c; animation-duration:10.4s; animation-delay:-2.84s; transform: scale(1.31);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:41.9%; top:56.4%; animation-name:buzz-a; animation-duration:6.67s; animation-delay:-4.72s; transform: scale(1.05);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
-<div class="bee" style="left:72.3%; top:32.3%; animation-name:buzz-c; animation-duration:9.01s; animation-delay:-5.21s; transform: scale(1.3);" aria-hidden="true">
-  <svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>
-</div>
+<div class="grass" id="grass" aria-hidden="true"></div>
+<div class="sunflowers" id="flowers" aria-hidden="true"></div>
+<div class="wildflowers" id="wildflowers" aria-hidden="true"></div>
+<div id="bees" aria-hidden="true"></div>
 
 <main class="page">
-  <p class="kicker">Par avion</p>
-
-  <div class="stage" id="stage">
+  <div class="stage" id="stage" role="button" tabindex="0" aria-expanded="false" aria-label="Open or close the envelope">
     <div class="envelope">
       <div class="shadow"></div>
 
@@ -415,7 +559,7 @@
         <rect x=".5" y=".5" width="219" height="139" rx="3" style="fill: var(--lining); stroke: var(--fold)" stroke-width="1"/>
       </svg>
 
-      <div class="letter">
+      <div class="letter" id="letter" role="button" tabindex="0" aria-label="Read the full letter">
         <div class="letter-body">
           <div class="letter-text">
             <p>Dear friend,</p>
@@ -425,11 +569,22 @@
         </div>
       </div>
 
+      <div class="bouquet-pocket" aria-hidden="true">
+        <div class="bouquet-item bouquet-left">
+          <img src="images/flowers(2).png" alt="">
+        </div>
+        <div class="bouquet-item bouquet-right">
+          <img src="images/flowers(1).png" alt="">
+        </div>
+        <div class="bouquet-item bouquet-mid">
+          <img src="images/flowers.png" alt="">
+        </div>
+      </div>
+
       <svg class="face front" viewBox="0 0 220 140" aria-hidden="true">
         <polygon points="0,0 110,78 0,140" style="fill: var(--env-2); stroke: var(--fold)" stroke-width="1"/>
         <polygon points="220,0 110,78 220,140" style="fill: var(--env-2); stroke: var(--fold)" stroke-width="1"/>
         <polygon points="0,140 110,78 220,140" style="fill: var(--env-3); stroke: var(--fold)" stroke-width="1"/>
-        <text x="110" y="124" text-anchor="middle" class="c-blue" style="font: 700 8px var(--font-ui)" letter-spacing="3">PAR AVION</text>
       </svg>
 
       <div class="flap">
@@ -445,15 +600,250 @@
     </div>
   </div>
 
-  <button class="toggle" id="toggle" type="button" aria-expanded="false" aria-controls="stage">Open the envelope</button>
-  <p class="hint">You can also tap the envelope.</p>
+  <p class="hint" id="hint">Tap the envelope to open it.</p>
 </main>
 
+<div class="letter-modal" id="letter-modal" role="dialog" aria-modal="true" aria-label="Full letter" aria-hidden="true">
+  <div class="letter-sheet">
+    <button class="modal-close" id="modal-close" type="button" aria-label="Close letter">&times;</button>
+    <div class="letter-sheet-body" id="modal-body"></div>
+  </div>
+</div>
+
 <script>
+  // Evenly spaced + jittered hanging stars across the top of the sky.
+  (function () {
+    var box = document.getElementById('hanging-stars');
+    var rnd = function (a, b) { return a + Math.random() * (b - a); };
+    var count = 6;
+    var span = 86;
+    var step = span / count;
+    var html = '';
+    for (var i = 0; i < count; i++) {
+      var center = 5 + (i + 0.5) * step;
+      var jitter = step * 0.28;
+      var left = Math.max(4, Math.min(90, center + rnd(-jitter, jitter)));
+      var cord = rnd(24, 86);
+      var size = rnd(38, 48);
+      var dur = rnd(4.6, 6.8);
+      var delay = -rnd(0, 4.5);
+      html += '<div class="star-hanger" style="left:' + left.toFixed(1) + '%; --cord:' + cord.toFixed(0) +
+        'px; --star-size:' + size.toFixed(0) + 'px; animation-duration:' + dur.toFixed(1) +
+        's; animation-delay:' + delay.toFixed(1) + 's;">' +
+        '<span class="star-string"></span>' +
+        '<span class="star-charm" style="animation-delay:' + (-i * 0.65).toFixed(1) + 's;"></span>' +
+        '</div>';
+    }
+    box.innerHTML = html;
+  })();
+
+  // 3 clouds lined up in a staggered wave (high -> lower -> higher) across the sky.
+  (function () {
+    var box = document.getElementById('clouds');
+    var waveClouds = [
+      { left: '10%', top: '14%', w: 260, bob: 6.0, drift: 20, delay: -1.1 },
+      { left: '39%', top: '25%', w: 255, bob: 5.5, drift: 20, delay: -2.7 },
+      { left: '68%', top: '12%', w: 265, bob: 6.6, drift: 20, delay: -4.2 }
+    ];
+    box.innerHTML = waveClouds.map(function (c) {
+      return '<div class="cloud" style="left:' + c.left + '; top:' + c.top +
+        '; --w:' + c.w + 'px; animation-duration:' + c.bob + 's, ' + c.drift +
+        's; animation-delay:' + c.delay + 's, ' + (c.delay * 1.4).toFixed(1) + 's;"></div>';
+    }).join('');
+  })();
+
+  // Sparkles placed around the envelope's 4 corners (overlapping, never settling in the center) plus a few sky accents.
+  (function () {
+    var box = document.getElementById('sparkles');
+    var env = document.querySelector('.envelope');
+    var rnd = function (a, b) { return a + Math.random() * (b - a); };
+
+    function renderSparkles() {
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var r = env.getBoundingClientRect();
+      var cx = r.left + r.width * 0.5;
+      var cy = r.top + r.height * 0.5;
+      var centerSafeW = Math.max(120, r.width * 0.34);
+      var centerSafeH = Math.max(85, r.height * 0.34);
+
+      function isInCenter(x, y, size) {
+        var sx = x + size * 0.5;
+        var sy = y + size * 0.5;
+        return Math.abs(sx - cx) < centerSafeW && Math.abs(sy - cy) < centerSafeH;
+      }
+
+      var cornerSpots = [
+        // Top-left corner
+        { x: r.left - 18,          y: r.top - 18,           w: 54 },
+        { x: r.left + 26,          y: r.top - 26,           w: 44 },
+        { x: r.left - 24,          y: r.top + 24,           w: 42 },
+        // Top-right corner
+        { x: r.right - 36,         y: r.top - 18,           w: 54 },
+        { x: r.right - 72,         y: r.top - 26,           w: 44 },
+        { x: r.right - 22,         y: r.top + 24,           w: 42 },
+        // Bottom-left corner
+        { x: r.left - 18,          y: r.bottom - 34,        w: 52 },
+        { x: r.left + 24,          y: r.bottom - 24,        w: 42 },
+        // Bottom-right corner
+        { x: r.right - 36,         y: r.bottom - 34,        w: 52 },
+        { x: r.right - 68,         y: r.bottom - 24,        w: 42 },
+        // Upper sky accents outside the center column
+        { x: vw * 0.14,            y: vh * 0.12,            w: 46 },
+        { x: vw * 0.80,            y: vh * 0.14,            w: 48 }
+      ];
+
+      var html = '';
+      for (var i = 0; i < cornerSpots.length; i++) {
+        var spot = cornerSpots[i];
+        var x = spot.x + rnd(-6, 6);
+        var y = spot.y + rnd(-6, 6);
+        var w = spot.w;
+
+        if (isInCenter(x, y, w)) {
+          x = x < cx ? r.left - 18 : r.right - w - 10;
+          y = y < cy ? r.top - 18 : r.bottom - w - 12;
+        }
+
+        x = Math.max(8, Math.min(vw - w - 8, x));
+        y = Math.max(8, Math.min(vh - w - 8, y));
+
+        var bob = rnd(4.8, 7.0);
+        var drift = rnd(10, 18);
+        var glow = rnd(2.6, 4.0);
+        var delay = -rnd(0, 5);
+
+        html += '<div class="sparkle" style="left:' + ((x / vw) * 100).toFixed(2) +
+          '%; top:' + ((y / vh) * 100).toFixed(2) +
+          '%; --sw:' + w.toFixed(0) + 'px; animation-duration:' + bob.toFixed(1) + 's, ' +
+          drift.toFixed(1) + 's, ' + glow.toFixed(1) + 's; animation-delay:' +
+          delay.toFixed(1) + 's, ' + (delay * 1.2).toFixed(1) + 's, ' + (-i * 0.5).toFixed(1) + 's;"></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    renderSparkles();
+    var t;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(renderSparkles, 180); });
+  })();
+
+  // Keep grass tufts low along the ground/lower stems and behind the sunflowers.
+  (function () {
+    var box = document.getElementById('grass');
+    var rnd = function (a, b) { return a + Math.random() * (b - a); };
+    function plant() {
+      var cols = Math.ceil(window.innerWidth / 70) + 2, html = '';
+      for (var row = 0; row <= 3; row++) {
+        for (var c = 0; c < cols; c++) {
+          var w = rnd(110, 160);
+          html += '<div class="tuft" style="left:' + (c * 70 - 80 + rnd(-20, 20)).toFixed(0) +
+            'px; bottom:' + (-10 + row * 10 + rnd(-2, 2)).toFixed(1) + '%; width:' + w.toFixed(0) +
+            'px; animation-duration:' + rnd(2.5, 4.8).toFixed(1) +
+            's; animation-delay:-' + rnd(0, 4).toFixed(1) + 's"></div>';
+        }
+      }
+      box.innerHTML = html;
+    }
+    plant();
+    var t;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(plant, 250); });
+  })();
+
+  // Scatter the same count of wildflowers evenly using a jittered grid across the field.
+  (function () {
+    var box = document.getElementById('wildflowers');
+    var rnd = function (a, b) { return a + Math.random() * (b - a); };
+    var palettes = [
+      { petal: '#ff7b9c', center: '#ffe066' },
+      { petal: '#fff9ec', center: '#ffb703' },
+      { petal: '#c77dff', center: '#ffd166' },
+      { petal: '#ff9f43', center: '#fff3b0' }
+    ];
+
+    function makeBlossom(pal) {
+      return '<svg viewBox="0 0 34 44">' +
+        '<path d="M17 44 Q16 29 17 15" stroke="#3c8d2f" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="13.5" cy="31" rx="4.5" ry="2.2" transform="rotate(-28 13.5 31)" fill="#4ca63b"/>' +
+        '<ellipse cx="20.5" cy="27" rx="4.5" ry="2.2" transform="rotate(28 20.5 27)" fill="#4ca63b"/>' +
+        '<circle cx="17" cy="8.5" r="4.2" fill="' + pal.petal + '"/>' +
+        '<circle cx="22.2" cy="12.2" r="4.2" fill="' + pal.petal + '"/>' +
+        '<circle cx="20.2" cy="18.2" r="4.2" fill="' + pal.petal + '"/>' +
+        '<circle cx="13.8" cy="18.2" r="4.2" fill="' + pal.petal + '"/>' +
+        '<circle cx="11.8" cy="12.2" r="4.2" fill="' + pal.petal + '"/>' +
+        '<circle cx="17" cy="13.5" r="3.4" fill="' + pal.center + '"/>' +
+        '</svg>';
+    }
+
+    function plantWildflowers() {
+      var count = Math.max(18, Math.ceil(window.innerWidth / 55));
+      var rows = 2;
+      var cols = Math.ceil(count / rows);
+      var html = '';
+      for (var i = 0; i < count; i++) {
+        var r = Math.floor(i / cols);
+        var c = i % cols;
+        var cellW = 94 / cols;
+        var cellH = 22 / rows;
+        var left = 1 + c * cellW + rnd(0.1, 0.78) * cellW;
+        var bottomPct = 2 + r * cellH + rnd(0.1, 0.78) * cellH;
+        var pal = palettes[i % palettes.length];
+        var scale = rnd(0.75, 1.15);
+        html += '<div class="wildflower" style="left:' + left.toFixed(1) +
+          '%; bottom:' + bottomPct.toFixed(1) + '%; width:' + (34 * scale).toFixed(0) +
+          'px; height:' + (44 * scale).toFixed(0) + 'px; animation-duration:' + rnd(3.2, 5.2).toFixed(1) +
+          's; animation-delay:-' + rnd(0, 4).toFixed(1) + 's">' + makeBlossom(pal) + '</div>';
+      }
+      box.innerHTML = html;
+    }
+
+    plantWildflowers();
+    var t;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(plantWildflowers, 250); });
+  })();
+
+  // Scatter the same count of sunflowers (24 x 2 = 48) evenly across the full width with no edge gap.
+  (function () {
+    var rnd = function (a, b) { return a + Math.random() * (b - a); };
+    var f = '';
+    var cols = 24;
+    var startLeft = -5.5;
+    var spanLeft = 101;
+    var step = spanLeft / cols;
+    for (var i = 0; i < cols; i++) {
+      for (var k = 0; k < 2; k++) {
+        var depth = k === 0 ? rnd(0, 0.5) : rnd(0.5, 1);
+        var jitter = (k === 0 ? -1 : 1) * step * 0.24;
+        var left = startLeft + (i + 0.5) * step + jitter;
+        f += '<div class="sunflower" style="left:' + left.toFixed(1) +
+          '%; bottom:' + (-2 + depth * 20).toFixed(1) + '%; width:' + Math.max(5.5, 13 - depth * 7 + rnd(-0.8, 0.8)).toFixed(1) +
+          'em; animation-duration:' + rnd(3.8, 6.2).toFixed(1) + 's; animation-delay:-' + rnd(0, 4).toFixed(1) +
+          's; z-index:' + (depth < .45 ? 2 : 1) + '"></div>';
+      }
+    }
+    document.getElementById('flowers').innerHTML = f;
+
+    var bee = '<svg viewBox="0 0 14 10"><ellipse cx="5" cy="5" rx="3.6" ry="3" fill="#2a2a2a"/><rect x="3.2" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><rect x="5.5" y="2.4" width="1.3" height="5.2" fill="#f3c21c"/><ellipse cx="9" cy="3" rx="3.4" ry="2" fill="#eaf3fb" opacity=".8"/></svg>';
+    var names = ['buzz-a', 'buzz-b', 'buzz-c'], b = '';
+    for (var j = 0; j < 14; j++) {
+      b += '<div class="bee" style="left:' + rnd(2, 92).toFixed(1) + '%; bottom:' + rnd(4, 24).toFixed(1) +
+        '%; animation-name:' + names[j % 3] + '; animation-duration:' + rnd(5.5, 10.5).toFixed(1) +
+        's; animation-delay:-' + rnd(0, 6).toFixed(1) + 's">' + bee + '</div>';
+    }
+    document.getElementById('bees').innerHTML = b;
+  })();
+
+  // Envelope open / close, full-letter pop-out modal, and 3D tilt.
   (function () {
     var stage = document.getElementById('stage');
-    var btn = document.getElementById('toggle');
+    var env = stage.querySelector('.envelope');
+    var letter = document.getElementById('letter');
     var text = stage.querySelector('.letter-text');
+    var hint = document.getElementById('hint');
+    var modal = document.getElementById('letter-modal');
+    var modalBody = document.getElementById('modal-body');
+    var modalClose = document.getElementById('modal-close');
+
+    modalBody.innerHTML = text.innerHTML;
 
     function fit() {
       var u = parseFloat(getComputedStyle(stage).fontSize);
@@ -465,15 +855,64 @@
     function setOpen(open) {
       if (open) fit();
       stage.classList.toggle('open', open);
-      btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = open ? 'Close the envelope' : 'Open the envelope';
+      stage.setAttribute('aria-expanded', String(open));
+      hint.textContent = open ? 'Tap the letter to read it full size.' : 'Tap the envelope to open it.';
     }
     function toggle() { setOpen(!stage.classList.contains('open')); }
 
-    btn.addEventListener('click', toggle);
+    function showFullLetter() {
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+    function hideFullLetter() {
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    letter.addEventListener('click', function (e) {
+      if (!stage.classList.contains('open')) return;
+      e.stopPropagation();
+      showFullLetter();
+    });
+    letter.addEventListener('keydown', function (e) {
+      if (!stage.classList.contains('open')) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        showFullLetter();
+      }
+    });
+
+    modalClose.addEventListener('click', hideFullLetter);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) hideFullLetter();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('show')) hideFullLetter();
+    });
+
     stage.addEventListener('click', toggle);
+    stage.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
     window.addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    stage.addEventListener('mousemove', function (e) {
+      if (still) return;
+      var r = env.getBoundingClientRect();
+      var x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      var y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+      env.classList.add('tilting');
+      env.style.setProperty('--ry', ((x - .5) * 28).toFixed(1) + 'deg');
+      env.style.setProperty('--rx', ((.5 - y) * 22).toFixed(1) + 'deg');
+    });
+    stage.addEventListener('mouseleave', function () {
+      env.classList.remove('tilting');
+      env.style.setProperty('--ry', '0deg');
+      env.style.setProperty('--rx', '0deg');
+    });
   })();
 </script>
 
